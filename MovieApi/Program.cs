@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using MovieApi.Extensions;
 
 namespace MovieApi
 {
@@ -18,6 +19,9 @@ namespace MovieApi
             builder.Services.AddOpenApi();
 
             var app = builder.Build();
+
+            // Fyll databasen med testdata om den är tom
+            app.SeedData();
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
