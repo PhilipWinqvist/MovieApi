@@ -16,6 +16,15 @@ namespace MovieData.Extensions
                 return;
             }
 
+            var drama = new Genre { Name = "Drama" };
+            var sciFi = new Genre { Name = "Sci-Fi" };
+            var comedy = new Genre { Name = "Comedy" };
+            var documentary = new Genre { Name = "Documentary" };
+            var animation = new Genre { Name = "Animation" };
+            var action = new Genre { Name = "Action" };
+
+            context.Genre.AddRange(drama, sciFi, comedy, documentary, animation, action);
+
             var tomHanks = new Actor { Name = "Tom Hanks", BirthYear = 1956 };
             var leo = new Actor { Name = "Leonardo DiCaprio", BirthYear = 1974 };
             var margot = new Actor { Name = "Margot Robbie", BirthYear = 1990 };
@@ -28,7 +37,7 @@ namespace MovieData.Extensions
                 {
                     Title = "Forrest Gump",
                     Year = 1994,
-                    Genre = "Drama",
+                    Genre = drama,
                     Duration = 142,
                     Details = new MovieDetails
                     {
@@ -47,7 +56,7 @@ namespace MovieData.Extensions
                 {
                     Title = "The Shawshank Redemption",
                     Year = 1994,
-                    Genre = "Drama",
+                    Genre = drama,
                     Duration = 142,
                     Details = new MovieDetails
                     {
@@ -65,7 +74,7 @@ namespace MovieData.Extensions
                 {
                     Title = "Inception",
                     Year = 2010,
-                    Genre = "Sci-Fi",
+                    Genre = sciFi,
                     Duration = 148,
                     Details = new MovieDetails
                     {
@@ -84,7 +93,7 @@ namespace MovieData.Extensions
                 {
                     Title = "Barbie",
                     Year = 2023,
-                    Genre = "Comedy",
+                    Genre = comedy,
                     Duration = 114,
                     Details = new MovieDetails
                     {
@@ -102,7 +111,7 @@ namespace MovieData.Extensions
                 {
                     Title = "Catch Me If You Can",
                     Year = 2002,
-                    Genre = "Drama",
+                    Genre = drama,
                     Duration = 141,
                     Details = new MovieDetails
                     {

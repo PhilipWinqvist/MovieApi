@@ -56,6 +56,27 @@ namespace MovieData.Migrations
                     b.ToTable("Actor");
                 });
 
+            modelBuilder.Entity("MovieCore.Models.Genre", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Genre");
+                });
+
             modelBuilder.Entity("MovieCore.Models.Movie", b =>
                 {
                     b.Property<int>("Id")
@@ -67,9 +88,8 @@ namespace MovieData.Migrations
                     b.Property<int>("Duration")
                         .HasColumnType("int");
 
-                    b.Property<string>("Genre")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("GenreId")
+                        .HasColumnType("int");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -79,6 +99,8 @@ namespace MovieData.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("GenreId");
 
                     b.ToTable("Movie");
                 });
@@ -158,6 +180,17 @@ namespace MovieData.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("MovieCore.Models.Movie", b =>
+                {
+                    b.HasOne("MovieCore.Models.Genre", "Genre")
+                        .WithMany("Movies")
+                        .HasForeignKey("GenreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Genre");
+                });
+
             modelBuilder.Entity("MovieCore.Models.MovieDetails", b =>
                 {
                     b.HasOne("MovieCore.Models.Movie", "Movie")
@@ -178,6 +211,11 @@ namespace MovieData.Migrations
                         .IsRequired();
 
                     b.Navigation("Movie");
+                });
+
+            modelBuilder.Entity("MovieCore.Models.Genre", b =>
+                {
+                    b.Navigation("Movies");
                 });
 
             modelBuilder.Entity("MovieCore.Models.Movie", b =>
