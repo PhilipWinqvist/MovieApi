@@ -13,9 +13,17 @@ namespace MovieData.Repositories
             _context = context;
         }
 
-        public async Task<IEnumerable<Actor>> GetAllAsync()
+        public async Task<(IEnumerable<Actor> Items, int TotalItems)> GetAllAsync(int page, int pageSize)
         {
-            return await _context.Actor.ToListAsync();
+            var totalItems = await _context.Actor.CountAsync();
+
+            var items = await _context.Actor
+                .OrderBy(a => a.Id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            return (items, totalItems);
         }
 
         public async Task<Actor?> GetAsync(int id)

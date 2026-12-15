@@ -13,9 +13,19 @@ namespace MovieData.Repositories
             _context = context;
         }
 
-        public async Task<IEnumerable<Review>> GetByMovieAsync(int movieId)
+        public async Task<(IEnumerable<Review> Items, int TotalItems)> GetByMovieAsync(int movieId, int page, int pageSize)
         {
-            return await _context.Review.Where(r => r.MovieId == movieId).ToListAsync();
+            var query = _context.Review.Where(r => r.MovieId == movieId);
+
+            var totalItems = await query.CountAsync();
+
+            var items = await query
+                .OrderBy(r => r.Id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            return (items, totalItems);
         }
 
         public async Task<Review?> GetAsync(int id)

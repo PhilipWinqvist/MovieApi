@@ -13,7 +13,7 @@ namespace MovieData.Repositories
             _context = context;
         }
 
-        public async Task<IEnumerable<Movie>> GetAllAsync(string? genre = null, int? year = null, string? actor = null)
+        public async Task<(IEnumerable<Movie> Items, int TotalItems)> GetAllAsync(string? genre, int? year, string? actor, int page, int pageSize)
         {
             var query = _context.Movie.AsQueryable();
 
@@ -32,7 +32,15 @@ namespace MovieData.Repositories
                 query = query.Where(m => m.Actors.Any(a => a.Name == actor));
             }
 
-            return await query.ToListAsync();
+            var totalItems = await query.CountAsync();
+
+            var items = await query
+                .OrderBy(m => m.Id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            return (items, totalItems);
         }
 
         public async Task<Movie?> GetAsync(int id, bool includeAll = false)

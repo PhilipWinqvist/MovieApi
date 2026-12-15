@@ -13,22 +13,23 @@ public class MoviesController : ControllerBase
         _uow = uow;
     }
 
-    // GET: api/movies?genre=Drama&year=1994&actor=Tom+Hanks
+    // GET: api/movies?genre=Drama&year=1994&actor=Tom+Hanks&page=1&pageSize=10
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<MovieDto>>> GetMovies(string? genre, int? year, string? actor)
+    public async Task<ActionResult<PagedResult<MovieDto>>> GetMovies(
+        string? genre, int? year, string? actor, [FromQuery] PagingParameters paging)
     {
-        var movies = await _uow.Movies.GetAllAsync(genre, year, actor);
+        var (movies, totalItems) = await _uow.Movies.GetAllAsync(genre, year, actor, paging.Page, paging.PageSize);
 
-        var result = movies.Select(m => new MovieDto
+        var data = movies.Select(m => new MovieDto
         {
             Id = m.Id,
             Title = m.Title,
             Year = m.Year,
             Genre = m.Genre,
             Duration = m.Duration
-        });
+        }).ToList();
 
-        return Ok(result);
+        return Ok(PagedResult<MovieDto>.Create(data, totalItems, paging.Page, paging.PageSize));
     }
 
     // GET: api/movies/1?withActors=true

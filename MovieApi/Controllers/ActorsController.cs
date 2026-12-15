@@ -13,18 +13,20 @@ public class ActorsController : ControllerBase
         _uow = uow;
     }
 
-    // GET: api/actors
+    // GET: api/actors?page=1&pageSize=10
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<ActorDto>>> GetActors()
+    public async Task<ActionResult<PagedResult<ActorDto>>> GetActors([FromQuery] PagingParameters paging)
     {
-        var actors = await _uow.Actors.GetAllAsync();
+        var (actors, totalItems) = await _uow.Actors.GetAllAsync(paging.Page, paging.PageSize);
 
-        return Ok(actors.Select(a => new ActorDto
+        var data = actors.Select(a => new ActorDto
         {
             Id = a.Id,
             Name = a.Name,
             BirthYear = a.BirthYear
-        }));
+        }).ToList();
+
+        return Ok(PagedResult<ActorDto>.Create(data, totalItems, paging.Page, paging.PageSize));
     }
 
     // GET: api/actors/1
