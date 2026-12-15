@@ -25,7 +25,7 @@ public class MoviesController : ControllerBase
             Id = m.Id,
             Title = m.Title,
             Year = m.Year,
-            Genre = m.Genre,
+            Genre = m.Genre.Name,
             Duration = m.Duration
         }).ToList();
 
@@ -50,7 +50,7 @@ public class MoviesController : ControllerBase
                 Id = movie.Id,
                 Title = movie.Title,
                 Year = movie.Year,
-                Genre = movie.Genre,
+                Genre = movie.Genre.Name,
                 Duration = movie.Duration,
                 Actors = movie.Actors.Select(a => new ActorDto
                 {
@@ -66,7 +66,7 @@ public class MoviesController : ControllerBase
             Id = movie.Id,
             Title = movie.Title,
             Year = movie.Year,
-            Genre = movie.Genre,
+            Genre = movie.Genre.Name,
             Duration = movie.Duration
         });
     }
@@ -87,7 +87,7 @@ public class MoviesController : ControllerBase
             Id = movie.Id,
             Title = movie.Title,
             Year = movie.Year,
-            Genre = movie.Genre,
+            Genre = movie.Genre.Name,
             Duration = movie.Duration,
             Details = movie.Details == null ? null : new MovieDetailsDto
             {
@@ -115,12 +115,22 @@ public class MoviesController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<MovieDto>> PostMovie(MovieCreateDto dto)
     {
+        var genre = await _uow.Genres.GetByNameAsync(dto.Genre);
+
+        if (genre == null)
+        {
+            return Problem(
+                title: "Genre not found",
+                detail: $"Genren '{dto.Genre}' finns inte. Skapa filmen med en befintlig genre.",
+                statusCode: StatusCodes.Status400BadRequest);
+        }
+
         var movie = new Movie
         {
             Title = dto.Title,
             Year = dto.Year,
-            Genre = dto.Genre,
             Duration = dto.Duration,
+            Genre = genre,
             Details = new MovieDetails
             {
                 Synopsis = dto.Synopsis,
@@ -137,7 +147,7 @@ public class MoviesController : ControllerBase
             Id = movie.Id,
             Title = movie.Title,
             Year = movie.Year,
-            Genre = movie.Genre,
+            Genre = genre.Name,
             Duration = movie.Duration
         };
 
@@ -155,10 +165,21 @@ public class MoviesController : ControllerBase
             return NotFound();
         }
 
+        var genre = await _uow.Genres.GetByNameAsync(dto.Genre);
+
+        if (genre == null)
+        {
+            return Problem(
+                title: "Genre not found",
+                detail: $"Genren '{dto.Genre}' finns inte.",
+                statusCode: StatusCodes.Status400BadRequest);
+        }
+
         movie.Title = dto.Title;
         movie.Year = dto.Year;
-        movie.Genre = dto.Genre;
         movie.Duration = dto.Duration;
+        movie.Genre = genre;
+        movie.GenreId = genre.Id;
 
         movie.Details ??= new MovieDetails();
         movie.Details.Synopsis = dto.Synopsis;

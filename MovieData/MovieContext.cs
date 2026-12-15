@@ -9,10 +9,25 @@ namespace MovieData
         public DbSet<MovieDetails> MovieDetails { get; set; } = default!;
         public DbSet<Review> Review { get; set; } = default!;
         public DbSet<Actor> Actor { get; set; } = default!;
+        public DbSet<Genre> Genre { get; set; } = default!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            // N:1 Movie - Genre
+            modelBuilder.Entity<Movie>()
+                .HasOne(m => m.Genre)
+                .WithMany(g => g.Movies)
+                .HasForeignKey(m => m.GenreId);
+
+            modelBuilder.Entity<Genre>()
+                .Property(g => g.Name)
+                .HasMaxLength(100);
+
+            modelBuilder.Entity<Genre>()
+                .HasIndex(g => g.Name)
+                .IsUnique();
 
             // 1:1 Movie - MovieDetails
             modelBuilder.Entity<Movie>()
@@ -26,7 +41,7 @@ namespace MovieData
                 .WithOne(r => r.Movie)
                 .HasForeignKey(r => r.MovieId);
 
-            // N:M Movie - Actor (tabellen MovieActor skapas automatiskt)
+            // N:M Movie - Actor
             modelBuilder.Entity<Movie>()
                 .HasMany(m => m.Actors)
                 .WithMany(a => a.Movies)

@@ -15,11 +15,11 @@ namespace MovieData.Repositories
 
         public async Task<(IEnumerable<Movie> Items, int TotalItems)> GetAllAsync(string? genre, int? year, string? actor, int page, int pageSize)
         {
-            var query = _context.Movie.AsQueryable();
+            IQueryable<Movie> query = _context.Movie.Include(m => m.Genre);
 
             if (!string.IsNullOrWhiteSpace(genre))
             {
-                query = query.Where(m => m.Genre == genre);
+                query = query.Where(m => m.Genre.Name == genre);
             }
 
             if (year.HasValue)
@@ -45,7 +45,7 @@ namespace MovieData.Repositories
 
         public async Task<Movie?> GetAsync(int id, bool includeAll = false)
         {
-            var query = _context.Movie.AsQueryable();
+            IQueryable<Movie> query = _context.Movie.Include(m => m.Genre);
 
             if (includeAll)
             {
