@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using MovieApi.Extensions;
+using MovieData;
+using MovieData.Extensions;
 
 namespace MovieApi
 {
@@ -10,7 +11,8 @@ namespace MovieApi
             var builder = WebApplication.CreateBuilder(args);
             var connectionString = builder.Configuration.GetConnectionString("MovieContext") ?? throw new InvalidOperationException("Connection string 'MovieContext' not found.");
 
-            builder.Services.AddDbContext<MovieContext>(options => options.UseSqlServer(connectionString));
+            builder.Services.AddDbContext<MovieContext>(options =>
+                options.UseSqlServer(connectionString, sql => sql.MigrationsAssembly("MovieData")));
 
             // Add services to the container.
 
@@ -21,7 +23,7 @@ namespace MovieApi
             var app = builder.Build();
 
             // Fyll databasen med testdata om den är tom
-            app.SeedData();
+            app.Services.SeedData();
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
@@ -32,7 +34,6 @@ namespace MovieApi
             app.UseHttpsRedirection();
 
             app.UseAuthorization();
-
 
             app.MapControllers();
 

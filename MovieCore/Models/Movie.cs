@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc.ViewEngines;
-
-namespace MovieApi.Models
+﻿namespace MovieCore.Models
 {
     public class Movie
     {
@@ -10,10 +8,13 @@ namespace MovieApi.Models
         public string Genre { get; set; } = string.Empty;
         public int Duration { get; set; }
 
+        // 1:1 med MovieDetails
         public MovieDetails? Details { get; set; }
 
+        // 1:M med Review
         public List<Review> Reviews { get; set; } = new();
 
+        // N:M med Actor (EF Core skapar kopplingstabellen MovieActor automatiskt)
         public List<Actor> Actors { get; set; } = new();
     }
 }
