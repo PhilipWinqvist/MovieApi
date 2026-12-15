@@ -1,12 +1,13 @@
-﻿using MovieApi.Models;
+﻿using Microsoft.Extensions.DependencyInjection;
+using MovieCore.Models;
 
-namespace MovieApi.Extensions
+namespace MovieData.Extensions
 {
     public static class SeedExtensions
     {
-        public static void SeedData(this WebApplication app)
+        public static void SeedData(this IServiceProvider services)
         {
-            using var scope = app.Services.CreateScope();
+            using var scope = services.CreateScope();
             var context = scope.ServiceProvider.GetRequiredService<MovieContext>();
 
             // Seeda bara om databasen är tom

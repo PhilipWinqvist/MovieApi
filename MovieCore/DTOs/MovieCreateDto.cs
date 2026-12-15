@@ -1,8 +1,8 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace MovieApi.DTOs
+namespace MovieCore.DTOs
 {
-    public class MovieUpdateDto
+    public class MovieCreateDto
     {
         [Required]
         [StringLength(200)]
