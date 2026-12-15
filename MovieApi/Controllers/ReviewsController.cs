@@ -13,24 +13,26 @@ public class ReviewsController : ControllerBase
         _uow = uow;
     }
 
-    // GET: api/movies/1/reviews
+    // GET: api/movies/1/reviews?page=1&pageSize=10
     [HttpGet("movies/{movieId}/reviews")]
-    public async Task<ActionResult<IEnumerable<ReviewDto>>> GetReviews(int movieId)
+    public async Task<ActionResult<PagedResult<ReviewDto>>> GetReviews(int movieId, [FromQuery] PagingParameters paging)
     {
         if (!await _uow.Movies.AnyAsync(movieId))
         {
             return NotFound();
         }
 
-        var reviews = await _uow.Reviews.GetByMovieAsync(movieId);
+        var (reviews, totalItems) = await _uow.Reviews.GetByMovieAsync(movieId, paging.Page, paging.PageSize);
 
-        return Ok(reviews.Select(r => new ReviewDto
+        var data = reviews.Select(r => new ReviewDto
         {
             Id = r.Id,
             ReviewerName = r.ReviewerName,
             Comment = r.Comment,
             Rating = r.Rating
-        }));
+        }).ToList();
+
+        return Ok(PagedResult<ReviewDto>.Create(data, totalItems, paging.Page, paging.PageSize));
     }
 
     // POST: api/movies/1/reviews

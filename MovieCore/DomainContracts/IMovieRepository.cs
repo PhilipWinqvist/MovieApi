@@ -4,7 +4,7 @@ namespace MovieCore.DomainContracts
 {
     public interface IMovieRepository
     {
-        Task<IEnumerable<Movie>> GetAllAsync(string? genre = null, int? year = null, string? actor = null);
+        Task<(IEnumerable<Movie> Items, int TotalItems)> GetAllAsync(string? genre, int? year, string? actor, int page, int pageSize);
         Task<Movie?> GetAsync(int id, bool includeAll = false);
         Task<bool> AnyAsync(int id);
         void Add(Movie movie);
