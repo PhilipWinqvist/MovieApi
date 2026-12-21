@@ -1,5 +1,8 @@
 <Solution>
   <Project Path="MovieApi/MovieApi.csproj" />
+  <Project Path="MovieContracts/MovieContracts.csproj" Id="ef778336-f399-4a97-a434-c019dd6bf7f3" />
   <Project Path="MovieCore/MovieCore.csproj" Id="e0898609-b164-4586-bc6e-54800aeb8ded" />
   <Project Path="MovieData/MovieData.csproj" Id="85835c87-36bb-41fb-9137-384fcd06a695" />
+  <Project Path="MoviePresentation/MoviePresentation.csproj" Id="c8ad50dd-2c5f-4a15-a1a4-03a5976d9178" />
+  <Project Path="MovieServices/MovieServices.csproj" Id="c9523a3e-a061-4093-90f6-dcacb6a0b276" />
 </Solution>
