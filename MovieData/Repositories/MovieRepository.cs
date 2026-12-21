@@ -63,6 +63,11 @@ namespace MovieData.Repositories
             return await _context.Movie.AnyAsync(m => m.Id == id);
         }
 
+        public async Task<bool> TitleExistsAsync(string title, int? excludeId = null)
+        {
+            return await _context.Movie.AnyAsync(m => m.Title == title && (excludeId == null || m.Id != excludeId));
+        }
+
         public void Add(Movie movie) => _context.Movie.Add(movie);
 
         public void Update(Movie movie) => _context.Movie.Update(movie);

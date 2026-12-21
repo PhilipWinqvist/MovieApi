@@ -1,4 +1,6 @@
-﻿using MovieContracts;
+﻿using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.JsonPatch;
+using MovieContracts;
 using MovieCore.DomainContracts;
 using MovieCore.DTOs;
 using MovieCore.Exceptions;
@@ -8,6 +10,10 @@ namespace MovieServices
 {
     public class MovieService : IMovieService
     {
+        private const string DocumentaryGenre = "Documentary";
+        private const decimal DocumentaryMaxBudget = 1_000_000m;
+        private const int DocumentaryMaxActors = 10;
+
         private readonly IUnitOfWork _uow;
 
         public MovieService(IUnitOfWork uow)
@@ -78,8 +84,7 @@ namespace MovieServices
 
         public async Task<MovieDto> CreateMovieAsync(MovieCreateDto dto)
         {
-            var genre = await _uow.Genres.GetByNameAsync(dto.Genre)
-                ?? throw new BadRequestException($"Genren '{dto.Genre}' finns inte. Skapa filmen med en befintlig genre.");
+            var genre = await ValidateRulesAsync(dto.Title, dto.Genre, dto.Budget, null, 0);
 
             var movie = new Movie
             {
@@ -106,8 +111,47 @@ namespace MovieServices
             var movie = await _uow.Movies.GetAsync(id, includeAll: true)
                 ?? throw new NotFoundException($"Filmen med id {id} finns inte.");
 
-            var genre = await _uow.Genres.GetByNameAsync(dto.Genre)
-                ?? throw new BadRequestException($"Genren '{dto.Genre}' finns inte.");
+            var genre = await ValidateRulesAsync(dto.Title, dto.Genre, dto.Budget, id, movie.Actors.Count);
+
+            movie.Title = dto.Title;
+            movie.Year = dto.Year;
+            movie.Duration = dto.Duration;
+            movie.Genre = genre;
+            movie.GenreId = genre.Id;
+
+            movie.Details ??= new MovieDetails();
+            movie.Details.Synopsis = dto.Synopsis;
+            movie.Details.Language = dto.Language;
+            movie.Details.Budget = dto.Budget;
+
+            await _uow.CompleteAsync();
+        }
+
+        public async Task PatchMovieAsync(int id, JsonPatchDocument<MoviePatchDto> patchDoc)
+        {
+            var movie = await _uow.Movies.GetAsync(id, includeAll: true)
+                ?? throw new NotFoundException($"Filmen med id {id} finns inte.");
+
+            var dto = new MoviePatchDto
+            {
+                Title = movie.Title,
+                Year = movie.Year,
+                Genre = movie.Genre.Name,
+                Duration = movie.Duration,
+                Synopsis = movie.Details?.Synopsis ?? string.Empty,
+                Language = movie.Details?.Language ?? string.Empty,
+                Budget = movie.Details?.Budget ?? 0
+            };
+
+            patchDoc.ApplyTo(dto, error => throw new BadRequestException(error.ErrorMessage));
+
+            var results = new List<ValidationResult>();
+            if (!Validator.TryValidateObject(dto, new ValidationContext(dto), results, true))
+            {
+                throw new BadRequestException(string.Join(" ", results.Select(r => r.ErrorMessage)));
+            }
+
+            var genre = await ValidateRulesAsync(dto.Title, dto.Genre, dto.Budget, id, movie.Actors.Count);
 
             movie.Title = dto.Title;
             movie.Year = dto.Year;
@@ -130,6 +174,38 @@ namespace MovieServices
 
             _uow.Movies.Remove(movie);
             await _uow.CompleteAsync();
+        }
+
+        // Affärsregler för filmer
+        private async Task<Genre> ValidateRulesAsync(string title, string genreName, decimal budget, int? excludeId, int actorCount)
+        {
+            if (budget < 0)
+            {
+                throw new BadRequestException("Budgeten får inte vara negativ.");
+            }
+
+            var genre = await _uow.Genres.GetByNameAsync(genreName)
+                ?? throw new BadRequestException($"Genren '{genreName}' finns inte.");
+
+            if (await _uow.Movies.TitleExistsAsync(title, excludeId))
+            {
+                throw new ConflictException($"Det finns redan en film med titeln '{title}'.");
+            }
+
+            if (genre.Name == DocumentaryGenre)
+            {
+                if (budget > DocumentaryMaxBudget)
+                {
+                    throw new BadRequestException("En dokumentär får inte ha en budget över en miljon.");
+                }
+
+                if (actorCount > DocumentaryMaxActors)
+                {
+                    throw new BadRequestException("En dokumentär får inte ha fler än 10 skådespelare.");
+                }
+            }
+
+            return genre;
         }
 
         private static MovieDto ToDto(Movie m) => new()

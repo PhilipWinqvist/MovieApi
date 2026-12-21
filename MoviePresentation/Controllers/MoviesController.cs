@@ -1,6 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.JsonPatch;
+using Microsoft.AspNetCore.Mvc;
 using MovieContracts;
 using MovieCore.DTOs;
+using MovieCore.Exceptions;
 
 namespace MoviePresentation.Controllers
 {
@@ -56,6 +58,20 @@ namespace MoviePresentation.Controllers
         public async Task<IActionResult> PutMovie(int id, MovieUpdateDto dto)
         {
             await _services.Movies.UpdateMovieAsync(id, dto);
+
+            return NoContent();
+        }
+
+        // PATCH: api/movies/1
+        [HttpPatch("{id}")]
+        public async Task<IActionResult> PatchMovie(int id, [FromBody] JsonPatchDocument<MoviePatchDto>? patchDoc)
+        {
+            if (patchDoc == null)
+            {
+                throw new BadRequestException("Ogiltigt patch-dokument.");
+            }
+
+            await _services.Movies.PatchMovieAsync(id, patchDoc);
 
             return NoContent();
         }
