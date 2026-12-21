@@ -1,8 +1,11 @@
 using Microsoft.EntityFrameworkCore;
+using MovieApi.Middleware;
+using MovieContracts;
 using MovieCore.DomainContracts;
 using MovieData;
 using MovieData.Extensions;
 using MovieData.Repositories;
+using MovieServices;
 
 namespace MovieApi
 {
@@ -17,11 +20,12 @@ namespace MovieApi
                 options.UseSqlServer(connectionString, sql => sql.MigrationsAssembly("MovieData")));
 
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+            builder.Services.AddScoped<IServiceManager, ServiceManager>();
 
-            // Add services to the container.
+            // Controllers ligger i MoviePresentation
+            builder.Services.AddControllers()
+                .AddApplicationPart(typeof(MoviePresentation.AssemblyReference).Assembly);
 
-            builder.Services.AddControllers();
-            // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
 
             var app = builder.Build();
@@ -29,7 +33,8 @@ namespace MovieApi
             // Fyll databasen med testdata om den är tom
             app.Services.SeedData();
 
-            // Configure the HTTP request pipeline.
+            app.UseMiddleware<ExceptionHandlingMiddleware>();
+
             if (app.Environment.IsDevelopment())
             {
                 app.MapOpenApi();
