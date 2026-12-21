@@ -8,6 +8,10 @@ namespace MovieServices
 {
     public class ReviewService : IReviewService
     {
+        private const int MaxReviews = 10;
+        private const int MaxReviewsOldMovie = 5;
+        private const int OldMovieAgeYears = 20;
+
         private readonly IUnitOfWork _uow;
 
         public ReviewService(IUnitOfWork uow)
@@ -30,9 +34,19 @@ namespace MovieServices
 
         public async Task<ReviewDto> CreateReviewAsync(int movieId, ReviewCreateDto dto)
         {
-            if (!await _uow.Movies.AnyAsync(movieId))
+            var movie = await _uow.Movies.GetAsync(movieId)
+                ?? throw new NotFoundException($"Filmen med id {movieId} finns inte.");
+
+            var (_, currentCount) = await _uow.Reviews.GetByMovieAsync(movieId, 1, 1);
+
+            var isOld = DateTime.UtcNow.Year - movie.Year > OldMovieAgeYears;
+            var limit = isOld ? MaxReviewsOldMovie : MaxReviews;
+
+            if (currentCount >= limit)
             {
-                throw new NotFoundException($"Filmen med id {movieId} finns inte.");
+                throw new BadRequestException(isOld
+                    ? "En film som är äldre än 20 år får max ha 5 recensioner."
+                    : "En film får max ha 10 recensioner.");
             }
 
             var review = new Review

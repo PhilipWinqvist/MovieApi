@@ -69,6 +69,11 @@ namespace MovieServices
                 throw new ConflictException("Skådespelaren är redan kopplad till filmen.");
             }
 
+            if (movie.Genre.Name == "Documentary" && movie.Actors.Count >= 10)
+            {
+                throw new BadRequestException("En dokumentär får inte ha fler än 10 skådespelare.");
+            }
+
             movie.Actors.Add(actor);
             await _uow.CompleteAsync();
         }

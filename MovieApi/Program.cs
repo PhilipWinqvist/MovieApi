@@ -22,8 +22,9 @@ namespace MovieApi
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
             builder.Services.AddScoped<IServiceManager, ServiceManager>();
 
-            // Controllers ligger i MoviePresentation
+            // Controllers ligger i MoviePresentation. Newtonsoft behövs för JSON Patch.
             builder.Services.AddControllers()
+                .AddNewtonsoftJson()
                 .AddApplicationPart(typeof(MoviePresentation.AssemblyReference).Assembly);
 
             builder.Services.AddOpenApi();
