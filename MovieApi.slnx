@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+  </Folder>
   <Project Path="MovieApi/MovieApi.csproj" />
   <Project Path="MovieContracts/MovieContracts.csproj" Id="ef778336-f399-4a97-a434-c019dd6bf7f3" />
   <Project Path="MovieCore/MovieCore.csproj" Id="e0898609-b164-4586-bc6e-54800aeb8ded" />

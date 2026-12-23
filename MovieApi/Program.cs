@@ -27,7 +27,22 @@ namespace MovieApi
                 .AddNewtonsoftJson()
                 .AddApplicationPart(typeof(MoviePresentation.AssemblyReference).Assembly);
 
-            builder.Services.AddOpenApi();
+            builder.Services.AddEndpointsApiExplorer();
+            builder.Services.AddSwaggerGen(options =>
+            {
+                options.SwaggerDoc("v1", new()
+                {
+                    Title = "Movie API",
+                    Version = "v1",
+                    Description = "API för filmer, skådespelare och recensioner."
+                });
+
+                // Läs in XML-kommentarer från alla Movie*-projekt (API, Presentation, Core)
+                foreach (var xmlPath in Directory.GetFiles(AppContext.BaseDirectory, "Movie*.xml"))
+                {
+                    options.IncludeXmlComments(xmlPath);
+                }
+            });
 
             var app = builder.Build();
 
@@ -38,7 +53,8 @@ namespace MovieApi
 
             if (app.Environment.IsDevelopment())
             {
-                app.MapOpenApi();
+                app.UseSwagger();
+                app.UseSwaggerUI();
             }
 
             app.UseHttpsRedirection();

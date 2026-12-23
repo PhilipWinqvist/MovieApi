@@ -1,0 +1,9 @@
+﻿<Project>
+
+	<PropertyGroup>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<!-- Tystar varningen om saknade XML-kommentarer (CS1591) -->
+		<NoWarn>$(NoWarn);1591</NoWarn>
+	</PropertyGroup>
+
+</Project>
